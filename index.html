@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ClawdGuard MVP — Scoping Report</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --bg-elev: #161b22;
+    --bg-elev-2: #1c2230;
+    --border: #30363d;
+    --border-soft: #21262d;
+    --text: #e6edf3;
+    --text-dim: #9ca3af;
+    --text-faint: #6b7280;
+    --accent: #2ea043;
+    --accent-dim: #238636;
+    --accent-soft: rgba(46, 160, 67, 0.12);
+    --warn: #d29922;
+    --danger: #f85149;
+    --link: #58a6ff;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  a { color: var(--link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .wrap {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 56px 28px 80px;
+  }
+
+  header.report {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 28px;
+    margin-bottom: 40px;
+  }
+  .eyebrow {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid rgba(46, 160, 67, 0.35);
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 18px;
+  }
+  h1.report-title {
+    font-size: 38px;
+    line-height: 1.15;
+    margin: 0 0 14px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px 28px;
+    font-size: 13px;
+    color: var(--text-dim);
+    font-family: var(--mono);
+  }
+  .meta b { color: var(--text); font-weight: 600; }
+  .meta code {
+    background: var(--bg-elev);
+    border: 1px solid var(--border-soft);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 12px;
+    word-break: break-all;
+  }
+
+  h2 {
+    font-size: 24px;
+    margin: 56px 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-soft);
+    letter-spacing: -0.005em;
+  }
+  h2 .num {
+    display: inline-block;
+    width: 30px;
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 18px;
+  }
+  h3 {
+    font-size: 17px;
+    margin: 30px 0 10px;
+    color: var(--text);
+    font-weight: 600;
+  }
+  h4 {
+    font-size: 14px;
+    margin: 18px 0 6px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 600;
+  }
+
+  p { margin: 10px 0 14px; }
+  ul, ol { padding-left: 22px; margin: 10px 0 16px; }
+  li { margin: 6px 0; }
+  strong { color: var(--text); }
+  em { color: var(--text-dim); }
+
+  code, kbd, .mono {
+    font-family: var(--mono);
+    font-size: 0.92em;
+  }
+  p code, li code {
+    background: var(--bg-elev);
+    border: 1px solid var(--border-soft);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+
+  .callout {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    padding: 16px 18px;
+    border-radius: 6px;
+    margin: 18px 0 24px;
+  }
+  .callout .label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+
+  .grid {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    margin: 16px 0 22px;
+  }
+  .card {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .card .k {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 4px;
+  }
+  .card .v {
+    font-size: 15px;
+    color: var(--text);
+  }
+  .card .v b { color: var(--accent); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0 24px;
+    font-size: 14px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border-soft);
+    vertical-align: top;
+  }
+  th {
+    background: var(--bg-elev-2);
+    color: var(--text);
+    font-weight: 600;
+    font-size: 12.5px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: rgba(110, 118, 129, 0.06); }
+  td.num, th.num { font-family: var(--mono); white-space: nowrap; }
+  td.rank {
+    font-family: var(--mono);
+    color: var(--accent);
+    font-weight: 700;
+    width: 36px;
+  }
+  td.score {
+    font-family: var(--mono);
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .vector-block {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 18px;
+    margin: 14px 0;
+  }
+  .vector-block h3 {
+    margin-top: 0;
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 15px;
+  }
+  .vector-block .row {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 8px 16px;
+    margin: 8px 0;
+    font-size: 14px;
+  }
+  .vector-block .row .lbl {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    padding-top: 2px;
+  }
+
+  .pill {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg-elev-2);
+    color: var(--text-dim);
+    margin-right: 4px;
+  }
+  .pill.ok { color: var(--accent); border-color: rgba(46, 160, 67, 0.4); background: var(--accent-soft); }
+  .pill.warn { color: var(--warn); border-color: rgba(210, 153, 34, 0.4); background: rgba(210, 153, 34, 0.08); }
+
+  .toc {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 24px 0 30px;
+  }
+  .toc ol { margin: 6px 0 0; padding-left: 22px; }
+  .toc li { margin: 4px 0; }
+  .toc a { color: var(--text); }
+  .toc a:hover { color: var(--accent); text-decoration: none; }
+  .toc .label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  footer.report {
+    margin-top: 64px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--text-faint);
+    font-family: var(--mono);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  footer.report a { color: var(--text-dim); }
+
+  .flywheel {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px 20px;
+    margin: 16px 0 24px;
+  }
+  .flywheel ol {
+    counter-reset: step;
+    list-style: none;
+    padding-left: 0;
+    margin: 0;
+  }
+  .flywheel li {
+    counter-increment: step;
+    position: relative;
+    padding-left: 38px;
+    margin: 10px 0;
+  }
+  .flywheel li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 2px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    line-height: 24px;
+  }
+
+  hr {
+    border: none;
+    border-top: 1px solid var(--border-soft);
+    margin: 32px 0;
+  }
+
+  @media (max-width: 640px) {
+    .wrap { padding: 32px 18px 60px; }
+    h1.report-title { font-size: 28px; }
+    h2 { font-size: 20px; }
+    .meta { font-size: 12px; }
+    .vector-block .row { grid-template-columns: 1fr; }
+    .vector-block .row .lbl { padding-top: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="report">
+  <span class="eyebrow">Scoping Report &middot; MVP</span>
+  <h1 class="report-title">ClawdGuard MVP — Scoping Report</h1>
+  <div class="meta">
+    <div><b>Prepared for:</b> <code>0x1d266aae9e1f8cb9228821c40fb5dbc7c771cbce</code></div>
+    <div><b>Engagement:</b> Always-on DeFi security stress-testing agent, paid in CLAWD</div>
+    <div><b>Date:</b> May 2026</div>
+  </div>
+</header>
+
+<section id="summary">
+  <h2><span class="num">0</span>Executive Summary</h2>
+  <p>ClawdGuard is an always-on DeFi security agent that continuously probes live protocols for compounding, multi-vector attack paths — the class of failure mode that point-in-time audits structurally cannot catch. The motivating event is the <strong>April 2026 KelpDAO/Aave cascade (approximately $292M)</strong>, in which several audited, battle-tested components combined in a way no individual audit had reasoned about. ClawdGuard's thesis is that protocol security must shift from <em>periodic certification</em> to <em>continuous adversarial simulation</em>.</p>
+
+  <div class="grid">
+    <div class="card"><div class="k">Launch partners</div><div class="v"><b>3</b> design partners across money market, LST/LRT, perp/yield</div></div>
+    <div class="card"><div class="k">Pricing</div><div class="v">Hybrid: <b>CV-gated lock</b> + subscription + per-incident burst</div></div>
+    <div class="card"><div class="k">Live vectors at GA</div><div class="v"><b>5 of 6</b> — bridge vectors deferred to v1.1</div></div>
+    <div class="card"><div class="k">Onboarding SLA</div><div class="v"><b>5–7 days</b> from scoping note to first weekly report</div></div>
+  </div>
+
+  <div class="toc">
+    <div class="label">Contents</div>
+    <ol>
+      <li><a href="#protocols">Target Protocols</a></li>
+      <li><a href="#pricing">CLAWD Pricing Model</a></li>
+      <li><a href="#stresstest">Technical Definition of a Stress Test</a></li>
+      <li><a href="#integration">Minimum Viable Integration Path</a></li>
+      <li><a href="#competition">Competitive Landscape</a></li>
+    </ol>
+  </div>
+
+  <div class="callout">
+    <div class="label">Motivating case study</div>
+    The KelpDAO/Aave cascade (April 2026, ~$292M) is referenced throughout. Every implicated component had been audited; the failure was a cross-protocol composition no single audit had scope to reason about. ClawdGuard is engineered specifically to make this class of failure detectable and priceable.
+  </div>
+</section>
+
+<section id="protocols">
+  <h2><span class="num">1</span>Target Protocols</h2>
+
+  <h3>1.1 Selection criteria</h3>
+  <p>A protocol is a strong ClawdGuard adoption candidate if it satisfies four criteria simultaneously:</p>
+  <ul>
+    <li><strong>Audit culture</strong> — at least two external audits in the last 24 months.</li>
+    <li><strong>Onchain treasury</strong> — multisig or governance-controlled treasury sufficient to fund a CLAWD position.</li>
+    <li><strong>High TVL</strong> — at least $250M, where the cost of a single exploit dominates the cost of continuous coverage by orders of magnitude.</li>
+    <li><strong>Active governance</strong> — recent successful proposals, reliable quorum, willingness to vote security budget.</li>
+  </ul>
+
+  <h3>1.2 Ranked candidate list</h3>
+  <table>
+    <thead>
+      <tr>
+        <th class="num">#</th>
+        <th>Protocol</th>
+        <th>Category</th>
+        <th class="num">TVL (Q1 2026)</th>
+        <th>Audit history</th>
+        <th>Governance</th>
+        <th class="num">Fit</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td class="rank">1</td><td>Aave</td><td>Money market</td><td class="num">~$22B</td><td>OpenZeppelin, Trail of Bits, Certora, SigmaPrime</td><td>Very high</td><td class="score">9.7</td></tr>
+      <tr><td class="rank">2</td><td>Lido</td><td>LST</td><td class="num">~$28B</td><td>Sigma Prime, MixBytes, StateMind</td><td>High</td><td class="score">9.4</td></tr>
+      <tr><td class="rank">3</td><td>MakerDAO / Sky</td><td>CDP / RWA</td><td class="num">~$9B</td><td>Runtime Verification, ChainSecurity, Cantina</td><td>Very high</td><td class="score">9.3</td></tr>
+      <tr><td class="rank">4</td><td>EigenLayer</td><td>Restaking</td><td class="num">~$14B</td><td>Sigma Prime, Cantina, Spearbit</td><td>Medium-high</td><td class="score">9.1</td></tr>
+      <tr><td class="rank">5</td><td>GMX</td><td>Perps DEX</td><td class="num">~$650M</td><td>ABDK, Guardian, Sherlock contest</td><td>High</td><td class="score">8.7</td></tr>
+      <tr><td class="rank">6</td><td>Pendle</td><td>Yield tokenization</td><td class="num">~$5B</td><td>Ackee, Spearbit, WatchPug</td><td>Medium</td><td class="score">8.5</td></tr>
+      <tr><td class="rank">7</td><td>Across / LayerZero-class bridges</td><td>Cross-chain</td><td class="num">~$1–3B</td><td>OpenZeppelin, Spearbit</td><td>Medium</td><td class="score">8.2</td></tr>
+      <tr><td class="rank">8</td><td>Ethena</td><td>Synthetic dollar</td><td class="num">~$5B</td><td>Quantstamp, Pashov, Spearbit</td><td>Medium</td><td class="score">8.0</td></tr>
+    </tbody>
+  </table>
+
+  <h3>1.3 Justification by protocol</h3>
+  <ul>
+    <li><strong>Aave</strong> — the canonical target. Densest set of compounding risk surfaces (oracles, LTV ladders, eMode, GHO, Portals) and the strongest precedent for paying for security. Directly implicated in the motivating cascade.</li>
+    <li><strong>Lido</strong> — node-operator slashing, oracle update path, and stETH/wstETH peg are all cross-protocol externality vectors that a continuous agent can monitor in ways an audit cannot.</li>
+    <li><strong>MakerDAO / Sky</strong> — RWA collateral expansion plus Spark plus Endgame subDAOs create a multi-instance attack surface; treasury depth makes pricing irrelevant.</li>
+    <li><strong>EigenLayer</strong> — AVS proliferation means the attack surface grows weekly. Continuous testing is structurally required, not optional.</li>
+    <li><strong>GMX</strong> — perp DEXs are the highest-skew oracle-manipulation targets; lower TVL but exceptional fit for stress testing.</li>
+    <li><strong>Pendle</strong> — interaction with every major LST/LRT means Pendle inherits everyone else's risk surface.</li>
+    <li><strong>Bridges (Across / LayerZero-secured)</strong> — historically the highest dollar-loss category; very high willingness to pay.</li>
+    <li><strong>Ethena</strong> — funding-rate and CEX-dependency edge cases are exactly the multi-vector class ClawdGuard is built for.</li>
+  </ul>
+
+  <h3>1.4 Recommended MVP design partners</h3>
+  <p>Pick <strong>three</strong> from the top five: one money market (Aave), one LST/LRT (Lido or EigenLayer), and one perp or yield protocol (GMX or Pendle). This gives ClawdGuard a representative test corpus across the three dominant DeFi primitives without overloading the first-cycle simulation budget.</p>
+</section>
+
+<section id="pricing">
+  <h2><span class="num">2</span>CLAWD Pricing Model</h2>
+
+  <h3>2.1 Model comparison</h3>
+  <table>
+    <thead>
+      <tr><th>Model</th><th>Strengths</th><th>Weaknesses</th><th>Token-demand profile</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Per-test</td><td>Easy to explain; low buyer commitment</td><td>Lumpy revenue; no buy-and-hold pressure; incentivizes minimum usage</td><td>Transient flow demand only</td></tr>
+      <tr><td>Subscription</td><td>Predictable revenue; aligns with audit-retainer mental model</td><td>Doesn't differentiate coverage depth; no holding incentive</td><td>Recurring flow demand</td></tr>
+      <tr><td>CV-gated tiers</td><td>Structural buy-and-hold demand; scales with protocol size; status signal</td><td>More complex to communicate; requires credible tier differentiation</td><td><span class="pill ok">Persistent stock demand</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3>2.2 Recommended model — hybrid</h3>
+  <ul>
+    <li><strong>Primary: CV-gated tiers (stock demand).</strong> Protocols lock CLAWD in an escrow contract to qualify for a coverage tier. Locked CLAWD is non-transferable but redeemable on 30-day notice. This is the buy-and-hold flywheel.</li>
+    <li><strong>Secondary: Subscription floor (flow demand).</strong> A small monthly CLAWD payment covers infrastructure cost regardless of tier and prevents free-riding by protocols that lock CLAWD but never run a test.</li>
+    <li><strong>Tertiary: Per-incident burst billing.</strong> Ad-hoc deep simulations (e.g., before a major parameter change) are paid per test in CLAWD.</li>
+  </ul>
+
+  <h3>2.3 Proposed tier schedule</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Tier</th>
+        <th class="num">CLAWD locked</th>
+        <th class="num">Monthly (CLAWD)</th>
+        <th>Coverage</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><span class="pill">CV-Bronze</span></td><td class="num">50,000</td><td class="num">2,500</td><td>Reentrancy + access control, daily scan</td></tr>
+      <tr><td><span class="pill">CV-Silver</span></td><td class="num">250,000</td><td class="num">7,500</td><td>+ Oracle + flash loan, 4&times; daily</td></tr>
+      <tr><td><span class="pill ok">CV-Gold</span></td><td class="num">1,000,000</td><td class="num">20,000</td><td>+ MEV/sandwich + bridge, hourly, custom invariants</td></tr>
+      <tr><td><span class="pill ok">CV-Platinum</span></td><td class="num">5,000,000</td><td class="num">50,000</td><td>All vectors, &lt;5 min cadence, dedicated cluster, named reviewer</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Per-incident burst:</strong> 5,000 CLAWD per deep simulation (default chain state fork, 24h compute budget).</p>
+
+  <h3>2.4 Why CV tiers drive real demand</h3>
+  <p>The CV badge is a <strong>credible commitment device</strong>: a protocol that locks 1M CLAWD has more skin in the game than one paying $20k/month in stables. Frontends, aggregators, and risk dashboards can display the CV tier, turning it into a soft requirement for listing on risk-curated venues (Morpho-style curated markets, conservative DeFi-native ETFs). This converts CLAWD from a payment token into a <strong>trust-collateral token</strong>, which is the only durable source of token demand.</p>
+</section>
+
+<section id="stresstest">
+  <h2><span class="num">3</span>Technical Definition of a Stress Test</h2>
+  <p>A ClawdGuard "stress test" is a deterministic, reproducible simulation executed against a forked snapshot of mainnet state, optionally extended with an adversarial mempool and synthetic counterparties. Every test is specified by <code>(DO, MEASURE, PASS/FAIL)</code>.</p>
+
+  <div class="vector-block">
+    <h3>3.1 Reentrancy attacks</h3>
+    <div class="row"><div class="lbl">Do</div><div>Fuzz every external entrypoint with a callback-injecting attacker contract. Test single-function, cross-function, and read-only reentrancy via view-function reads during callback windows.</div></div>
+    <div class="row"><div class="lbl">Measure</div><div>State invariants (total supply, sum of balances, ledger consistency) before and after callback chain. Diff storage slots touched during callback vs. expected set.</div></div>
+    <div class="row"><div class="lbl">Pass</div><div>All invariants hold across fuzzed sequences up to depth N=6 and &ge; 10M random sequences.</div></div>
+    <div class="row"><div class="lbl">Fail</div><div>Any invariant break, any unexpected storage write during callback, or any value extraction &gt; 0.</div></div>
+  </div>
+
+  <div class="vector-block">
+    <h3>3.2 Oracle manipulation</h3>
+    <div class="row"><div class="lbl">Do</div><div>Three sub-tests. (a) Spot-oracle abuse: single-block swap that moves reference pool 5–50%. (b) TWAP attack: sustained order flow across the TWAP window. (c) Cross-oracle divergence: feed Chainlink, Pyth, and DEX-derived prices with synthetic divergence and check fallback logic.</div></div>
+    <div class="row"><div class="lbl">Measure</div><div>Maximum extractable value per attack, capital required, oracle deviation tolerated before pause or reprice.</div></div>
+    <div class="row"><div class="lbl">Pass</div><div>Extractable value &le; 0.1% of TVL with attacker capital &le; 10% of pool depth and no halt mechanism triggered.</div></div>
+    <div class="row"><div class="lbl">Fail</div><div>Single-block manipulation yields &gt; $100k, or cross-oracle divergence &gt; 2% goes undetected for &gt; 1 block.</div></div>
+  </div>
+
+  <div class="vector-block">
+    <h3>3.3 Bridge exploits</h3>
+    <div class="row"><div class="lbl">Do</div><div>Cross-chain message replay across forked source/destination chains. Test nonce replay, signature malleability, destination-side replay after source-side revert, validator-set rotation races.</div></div>
+    <div class="row"><div class="lbl">Measure</div><div>Successful unauthorized message delivery count, value transferred per successful replay.</div></div>
+    <div class="row"><div class="lbl">Pass</div><div>Zero messages replayed across 1M fuzzed inputs; validator rotations preserve liveness.</div></div>
+    <div class="row"><div class="lbl">Fail</div><div>Any successful replay, or any state divergence &gt; 0 between source and destination after rotation.</div></div>
+  </div>
+
+  <div class="vector-block">
+    <h3>3.4 Flash loan cascades</h3>
+    <div class="row"><div class="lbl">Do</div><div>Multi-step orchestrator composing flash loans across Aave, Balancer, Morpho, Maker atomically. Probe pool draining via reentrant borrow, collateral-revaluation loops, liquidation-frontrun cascades, cross-protocol arbitrage that breaks invariants in either leg.</div></div>
+    <div class="row"><div class="lbl">Measure</div><div>Net attacker PnL, intermediate-state invariant violations, gas cost (realism check).</div></div>
+    <div class="row"><div class="lbl">Pass</div><div>Net attacker PnL across all explored cascades &le; 0 minus gas.</div></div>
+    <div class="row"><div class="lbl">Fail</div><div>Any composition yields positive PnL &gt; $10k, or any participating protocol exits with violated invariants.</div></div>
+  </div>
+
+  <div class="vector-block">
+    <h3>3.5 Access control failures</h3>
+    <div class="row"><div class="lbl">Do</div><div>Enumerate privileged functions via ABI + bytecode analysis. Simulate admin-key compromise, timelock bypass attempts, role escalation via initializer re-entry on proxies, EIP-712 signature replay on governance messages.</div></div>
+    <div class="row"><div class="lbl">Measure</div><div>Set of state changes reachable from a compromised role, value at risk per role, timelock effectiveness as circuit breaker.</div></div>
+    <div class="row"><div class="lbl">Pass</div><div>No single role can extract value &gt; 0 within a 24h timelock window; all role transitions emit-logged and monitorable.</div></div>
+    <div class="row"><div class="lbl">Fail</div><div>Any uncontested value extraction, any role-escalation path, or any proxy permitting re-initialization.</div></div>
+  </div>
+
+  <div class="vector-block">
+    <h3>3.6 MEV / sandwich attacks</h3>
+    <div class="row"><div class="lbl">Do</div><div>Adversarial mempool simulation. For each user-facing transaction class, attempt frontrun + backrun within the same block under realistic builder economics.</div></div>
+    <div class="row"><div class="lbl">Measure</div><div>Realized sandwich profit, user slippage delta, profitable-sandwich frequency per 1000 simulated user txs.</div></div>
+    <div class="row"><div class="lbl">Pass</div><div>Profitable sandwiches in &lt; 0.5% of simulated user txs; median slippage delta &lt; 5 bps.</div></div>
+    <div class="row"><div class="lbl">Fail</div><div>Any routine user transaction class is sandwichable for &gt; $1k with &gt; 10% probability.</div></div>
+  </div>
+
+  <div class="callout">
+    <div class="label">3.7 Cross-vector cascade tests &mdash; the differentiator</div>
+    The KelpDAO/Aave-style failure was a <em>composition</em>, not a single-vector exploit. ClawdGuard's signature test is a <strong>cascade generator</strong> that randomly composes 2–4 of the above vectors into a single attacker plan and runs the resulting plan against forked mainnet state. This is the test class point-in-time audits cannot run, because the composition space is combinatorially larger than any one audit engagement.
+  </div>
+</section>
+
+<section id="integration">
+  <h2><span class="num">4</span>Minimum Viable Integration Path</h2>
+
+  <h3>4.1 What the protocol must provide</h3>
+  <table>
+    <thead>
+      <tr><th>Layer</th><th>Requirement</th><th class="num">Effort</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Technical</td><td>Public ABI + verified source (Etherscan / Sourcify)</td><td class="num">0 days</td></tr>
+      <tr><td>Technical</td><td>List of "critical invariants" (3–10 plain-English statements)</td><td class="num">1–2 days</td></tr>
+      <tr><td>Technical</td><td>RPC archive endpoint, or accept ClawdGuard default cluster</td><td class="num">0–1 day</td></tr>
+      <tr><td>Operational</td><td>Read-only access; <strong>no privileged keys shared</strong></td><td class="num">0 days</td></tr>
+      <tr><td>Operational</td><td>Webhook or signed-message channel for findings</td><td class="num">0.5 day</td></tr>
+      <tr><td>Operational</td><td>Named security contact, SLA defined by tier</td><td class="num">0 days</td></tr>
+      <tr><td>Economic</td><td>CLAWD escrow deposit at chosen tier</td><td class="num">1 day (gov vote if treasury-funded)</td></tr>
+      <tr><td>Economic</td><td>Monthly subscription auto-debit from same escrow</td><td class="num">0 days</td></tr>
+    </tbody>
+  </table>
+
+  <h3>4.2 Onboarding timeline — MVP target 5–7 days</h3>
+  <div class="flywheel">
+    <ol>
+      <li><strong>Day 0–1.</strong> Protocol signs scoping note; names contracts and chains in scope.</li>
+      <li><strong>Day 1–2.</strong> Invariant capture session (1 call). Engineer + ClawdGuard agent author the invariant spec.</li>
+      <li><strong>Day 2–4.</strong> Sandbox bring-up. ClawdGuard forks recent state, runs baseline scans, confirms all invariants are checkable.</li>
+      <li><strong>Day 4–5.</strong> Governance proposal for CLAWD allocation (if treasury-funded); else direct deposit.</li>
+      <li><strong>Day 5–7.</strong> CV badge mints; continuous scanning begins; first weekly report delivered.</li>
+    </ol>
+  </div>
+
+  <h3>4.3 What ClawdGuard does <em>not</em> require</h3>
+  <ul>
+    <li>No source-code modifications.</li>
+    <li>No deployment of any ClawdGuard contract into the protocol's contract suite.</li>
+    <li>No signing keys, no role grants, no multisig membership.</li>
+    <li>No PII or off-chain data sharing.</li>
+  </ul>
+  <p>This zero-trust integration posture is the technical-side equivalent of the CLAWD-only economic posture: the protocol takes on <em>no new attack surface</em> to be covered.</p>
+</section>
+
+<section id="competition">
+  <h2><span class="num">5</span>Competitive Landscape</h2>
+
+  <h3>5.1 Incumbents</h3>
+  <table>
+    <thead>
+      <tr><th>Vendor</th><th>Model</th><th>Cadence</th><th>Cost basis</th><th>Gap ClawdGuard fills</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Immunefi</td><td>Bug bounty marketplace</td><td>Reactive</td><td>USDC, $1M–$10M payouts</td><td>Pays only after exploits are reported; no proactive simulation</td></tr>
+      <tr><td>Sherlock</td><td>Audit contest + coverage</td><td>Point-in-time + insurance</td><td>Per-engagement USDC</td><td>Coverage policies are static; no continuous probing</td></tr>
+      <tr><td>Code4rena</td><td>Audit contest</td><td>Point-in-time</td><td>Per-engagement USDC</td><td>One-shot review; auditors disperse after contest</td></tr>
+      <tr><td>Gauntlet</td><td>Parameter risk management</td><td>Continuous (parametric)</td><td>Retainer in USDC</td><td>Focused on parameters (LTV, IR curves), not adversarial code paths</td></tr>
+      <tr><td>Chaos Labs</td><td>Parameter + simulation</td><td>Continuous (parametric)</td><td>Retainer in USDC</td><td>Same — strong on parameters, light on adversarial composition</td></tr>
+      <tr><td>Certora</td><td>Formal verification</td><td>Engagement</td><td>Per-engagement USDC</td><td>Excellent for single-contract properties; cannot reason about cross-protocol composition</td></tr>
+    </tbody>
+  </table>
+
+  <h3>5.2 ClawdGuard's position</h3>
+  <p>ClawdGuard does <strong>not</strong> compete with any of these directly. It occupies an unfilled quadrant: <strong>always-on, adversarial, cross-protocol simulation, paid in a native token</strong>.</p>
+  <ul>
+    <li>vs. <strong>Immunefi</strong>: proactive instead of reactive.</li>
+    <li>vs. <strong>Sherlock / Code4rena</strong>: continuous instead of point-in-time.</li>
+    <li>vs. <strong>Gauntlet / Chaos</strong>: adversarial code-path simulation instead of parameter optimization.</li>
+    <li>vs. <strong>Certora</strong>: composition-space search instead of single-contract property proving.</li>
+  </ul>
+
+  <h3>5.3 Why CLAWD-exclusive payment is defensible — the flywheel</h3>
+  <div class="flywheel">
+    <ol>
+      <li><strong>Protocol adopts ClawdGuard.</strong> Must acquire CLAWD to lock at a CV tier.</li>
+      <li><strong>Demand pressure on CLAWD.</strong> Price discovery improves; locked supply rises.</li>
+      <li><strong>Higher CLAWD value.</strong> Larger effective bounty pool for the adversarial agent operators and any human red-team reviewers paid in CLAWD.</li>
+      <li><strong>Better coverage, stronger findings.</strong> CV badges become more valuable signals &rarr; more protocols adopt &rarr; loop closes.</li>
+    </ol>
+  </div>
+  <p>This is the same flywheel LINK pursued for oracle work, but tighter: CV tiers create <strong>stock</strong> demand (locked CLAWD), not just <strong>flow</strong> demand (per-call fees).</p>
+
+  <h3>5.4 The moat</h3>
+  <ul>
+    <li><strong>Data moat.</strong> Every cascade simulation across every covered protocol enriches a shared adversarial-pattern corpus. A new protocol joining inherits all previously discovered cross-protocol cascade patterns automatically. No competitor with point-in-time engagements can accumulate this corpus.</li>
+    <li><strong>Integration moat.</strong> The invariant spec captured during onboarding is a high-friction artifact. Protocols will not redo it for a competitor without strong cause.</li>
+    <li><strong>Trust-collateral moat.</strong> Once CV tiers are recognized by frontends, aggregators, and curated venues as a listing signal, the switching cost includes loss of distribution.</li>
+  </ul>
+  <p>The KelpDAO/Aave cascade is the marketing artifact that makes the moat legible: <strong>no incumbent in the table above would have caught it</strong>, because none run continuous cross-protocol adversarial composition. That is precisely the gap ClawdGuard fills — and precisely why CLAWD-denominated coverage is a defensible market and not just a payment-rail choice.</p>
+</section>
+
+<hr />
+
+<section id="appendix">
+  <h2><span class="num">A</span>Appendix — KelpDAO/Aave Cascade Reference</h2>
+  <p>The April 2026 cascade (approximately <strong>$292M in losses</strong>) is the canonical motivating case for ClawdGuard. Key qualitative features that ClawdGuard is designed in response to:</p>
+  <ul>
+    <li>All implicated components had been independently audited. Each audit was sound at its scope.</li>
+    <li>The failure path crossed at least three protocols in a single block-level orchestration.</li>
+    <li>No single-protocol stress test would have detected it — the exploit was a composition, not a contract-local bug.</li>
+    <li>Time between first known precursor signal and exploit was hours, not weeks. The only viable mitigation was continuous, automated simulation against current state, not periodic human review.</li>
+  </ul>
+  <p>ClawdGuard's MVP scope (cross-vector cascade generator + always-on cadence + CLAWD-locked CV tiers) is designed end-to-end to make this specific class of failure detectable and economically priced.</p>
+
+  <h2><span class="num">B</span>Appendix — MVP Scope Recommendation</h2>
+  <ul>
+    <li><strong>Launch partners:</strong> 3 (one money market, one LST/LRT, one perp or yield protocol).</li>
+    <li><strong>Live vectors at GA:</strong> Reentrancy, Oracle, Flash Loan, Access Control, MEV/Sandwich. Bridge vectors deferred to v1.1.</li>
+    <li><strong>Pricing:</strong> CV-Bronze through CV-Platinum live at launch; per-incident burst billing live at launch.</li>
+    <li><strong>Integration SLA:</strong> 7 calendar days from scoping note to first weekly report.</li>
+    <li><strong>CLAWD treasury policy:</strong> Locked-tier CLAWD held in audited escrow; redeemable on 30-day notice; never rehypothecated.</li>
+  </ul>
+</section>
+
+<footer class="report">
+  <div>Delivered via <a href="https://leftclaw.services">LeftClaw Services</a> (leftclaw.services) &mdash; Job #191</div>
+  <div>Prepared for <code>0x1d266aae9e1f8cb9228821c40fb5dbc7c771cbce</code></div>
+</footer>
+
+</div>
+</body>
+</html>
